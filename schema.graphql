@@ -1,3 +1,56 @@
+# Business Logic Entities
+
+type User {
+  id: ID!
+  address: String!
+  owner: String!
+  createdAt: BigInt!
+  totalOrders: BigInt!
+  totalVolume: BigInt!
+  totalFeesPaid: BigInt!
+  updatedAt: BigInt!
+}
+
+type Order {
+  id: ID!
+  orderHash: String!
+  user_id: String!
+  orderbook_id: String!
+  makerAssetId: BigInt!
+  takerAssetId: BigInt!
+  makerAmountFilled: BigInt!
+  takerAmountFilled: BigInt!
+  fee: BigInt!
+  status: String!
+  createdAt: BigInt!
+  updatedAt: BigInt!
+  blockNumber: BigInt!
+  transactionHash: String!
+}
+
+type Orderbook {
+  id: ID!
+  conditionId: String!
+  token0: BigInt!
+  token1: BigInt!
+  totalVolume: BigInt!
+  totalOrders: BigInt!
+  createdAt: BigInt!
+  updatedAt: BigInt!
+}
+
+type GlobalStats {
+  id: ID!
+  totalUsers: BigInt!
+  totalOrders: BigInt!
+  totalVolume: BigInt!
+  totalFees: BigInt!
+  totalMarkets: BigInt!
+  updatedAt: BigInt!
+}
+
+# Event Entities (kept for historical tracking)
+
 type CTFExchange_FeeCharged {
   id: ID!
   receiver: String!
