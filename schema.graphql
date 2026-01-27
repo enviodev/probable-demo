@@ -1,0 +1,100 @@
+type CTFExchange_FeeCharged {
+  id: ID!
+  receiver: String!
+  tokenId: BigInt!
+  amount: BigInt!
+}
+
+type CTFExchange_NewAdmin {
+  id: ID!
+  newAdminAddress: String!
+  admin: String!
+}
+
+type CTFExchange_NewOperator {
+  id: ID!
+  newOperatorAddress: String!
+  admin: String!
+}
+
+type CTFExchange_NonceUpdated {
+  id: ID!
+  user: String!
+  oldValue: BigInt!
+  newValue: BigInt!
+}
+
+type CTFExchange_OrderCancelled {
+  id: ID!
+  orderHash: String!
+}
+
+type CTFExchange_OrderFilled {
+  id: ID!
+  orderHash: String!
+  maker: String!
+  taker: String!
+  makerAssetId: BigInt!
+  takerAssetId: BigInt!
+  makerAmountFilled: BigInt!
+  takerAmountFilled: BigInt!
+  fee: BigInt!
+}
+
+type CTFExchange_OrdersMatched {
+  id: ID!
+  takerOrderHash: String!
+  takerOrderMaker: String!
+  makerAssetId: BigInt!
+  takerAssetId: BigInt!
+  makerAmountFilled: BigInt!
+  takerAmountFilled: BigInt!
+}
+
+type CTFExchange_ProxyFactoryUpdated {
+  id: ID!
+  oldProxyFactory: String!
+  newProxyFactory: String!
+}
+
+type CTFExchange_RemovedAdmin {
+  id: ID!
+  removedAdmin: String!
+  admin: String!
+}
+
+type CTFExchange_RemovedOperator {
+  id: ID!
+  removedOperator: String!
+  admin: String!
+}
+
+type CTFExchange_SafeFactoryUpdated {
+  id: ID!
+  oldSafeFactory: String!
+  newSafeFactory: String!
+}
+
+type CTFExchange_TokenRegistered {
+  id: ID!
+  token0: BigInt!
+  token1: BigInt!
+  conditionId: String!
+}
+
+type CTFExchange_TradingPaused {
+  id: ID!
+  pauser: String!
+}
+
+type CTFExchange_TradingUnpaused {
+  id: ID!
+  pauser: String!
+}
+
+type SafeProxyFactory_ProxyCreation {
+  id: ID!
+  proxy: String!
+  owner: String!
+}
+
