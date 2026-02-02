@@ -8,6 +8,10 @@ type User {
   totalOrders: BigInt!
   totalVolume: BigInt!
   totalFeesPaid: BigInt!
+  totalDeposited: BigInt!
+  totalWithdrawn: BigInt!
+  depositCount: BigInt!
+  withdrawalCount: BigInt!
   updatedAt: BigInt!
 }
 
@@ -46,7 +50,33 @@ type GlobalStats {
   totalVolume: BigInt!
   totalFees: BigInt!
   totalMarkets: BigInt!
+  totalDeposits: BigInt!
+  totalWithdrawals: BigInt!
+  totalDepositCount: BigInt!
+  totalWithdrawalCount: BigInt!
   updatedAt: BigInt!
+}
+
+type Deposit {
+  id: ID!
+  user_id: String
+  from: String!
+  to: String!
+  amount: BigInt!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+}
+
+type Withdrawal {
+  id: ID!
+  user_id: String
+  from: String!
+  to: String!
+  amount: BigInt!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
 }
 
 # Event Entities (kept for historical tracking)
@@ -149,5 +179,12 @@ type SafeProxyFactory_ProxyCreation {
   id: ID!
   proxy: String!
   owner: String!
+}
+
+type USDT_Transfer {
+  id: ID!
+  from: String!
+  to: String!
+  value: BigInt!
 }
 

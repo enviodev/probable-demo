@@ -19,13 +19,16 @@ import {
   CTFExchange_TradingUnpaused,
   SafeProxyFactory,
   SafeProxyFactory_ProxyCreation,
+  USDT,
+  USDT_Transfer,
 } from "generated";
-import { User_t, Order_t, Orderbook_t, GlobalStats_t } from "generated/src/db/Entities.gen";
+import { User_t, Order_t, Orderbook_t, GlobalStats_t, Deposit_t, Withdrawal_t } from "generated/src/db/Entities.gen";
 
 // Constants
 const ZERO_BI = BigInt(0);
 const ONE_BI = BigInt(1);
 const GLOBAL_STATS_ID = "global";
+const CTF_EXCHANGE_ADDRESS = "0xf99f5367ce708c66f0860b77b4331301a5597c86"; // lowercase
 
 // Helper function to get or create GlobalStats
 async function getOrCreateGlobalStats(
@@ -41,6 +44,10 @@ async function getOrCreateGlobalStats(
       totalVolume: ZERO_BI,
       totalFees: ZERO_BI,
       totalMarkets: ZERO_BI,
+      totalDeposits: ZERO_BI,
+      totalWithdrawals: ZERO_BI,
+      totalDepositCount: ZERO_BI,
+      totalWithdrawalCount: ZERO_BI,
       updatedAt: timestamp,
     };
     context.GlobalStats.set(globalStats);
@@ -119,6 +126,10 @@ SafeProxyFactory.ProxyCreation.handler(async ({ event, context }) => {
       totalOrders: ZERO_BI,
       totalVolume: ZERO_BI,
       totalFeesPaid: ZERO_BI,
+      totalDeposited: ZERO_BI,
+      totalWithdrawn: ZERO_BI,
+      depositCount: ZERO_BI,
+      withdrawalCount: ZERO_BI,
       updatedAt: timestamp,
     };
     context.User.set(user);
@@ -545,4 +556,109 @@ CTFExchange.TradingUnpaused.handler(async ({ event, context }) => {
   };
 
   context.CTFExchange_TradingUnpaused.set(entity);
+});
+
+// USDT.Transfer - Track deposits and withdrawals to/from the CTF Exchange
+USDT.Transfer.handler(async ({ event, context }) => {
+  const timestamp = BigInt(event.block.timestamp);
+  const fromAddress = event.params.from.toLowerCase();
+  const toAddress = event.params.to.toLowerCase();
+  const amount = event.params.value;
+
+  // Create event entity
+  const eventEntity: USDT_Transfer = {
+    id: `${event.chainId}_${event.block.number}_${event.logIndex}`,
+    from: event.params.from,
+    to: event.params.to,
+    value: amount,
+  };
+  context.USDT_Transfer.set(eventEntity);
+
+  // Check if this is a deposit (transfer TO the CTF Exchange)
+  if (toAddress === CTF_EXCHANGE_ADDRESS) {
+    // This is a deposit
+    const depositId = `${event.chainId}_${event.block.number}_${event.logIndex}`;
+    
+    // Check if the sender is a known user
+    const user = await context.User.get(fromAddress);
+    
+    const deposit: Deposit_t = {
+      id: depositId,
+      user_id: user ? fromAddress : undefined,
+      from: event.params.from,
+      to: event.params.to,
+      amount: amount,
+      blockNumber: BigInt(event.block.number),
+      blockTimestamp: timestamp,
+      transactionHash: event.transaction.hash,
+    };
+    context.Deposit.set(deposit);
+
+    // Update user stats if user exists
+    if (user) {
+      const updatedUser: User_t = {
+        ...user,
+        totalDeposited: user.totalDeposited + amount,
+        depositCount: user.depositCount + ONE_BI,
+        updatedAt: timestamp,
+      };
+      context.User.set(updatedUser);
+    }
+
+    // Update GlobalStats
+    const globalStats = await getOrCreateGlobalStats(context, timestamp);
+    updateGlobalStats(
+      context,
+      globalStats,
+      {
+        totalDeposits: globalStats.totalDeposits + amount,
+        totalDepositCount: globalStats.totalDepositCount + ONE_BI,
+      },
+      timestamp
+    );
+  }
+
+  // Check if this is a withdrawal (transfer FROM the CTF Exchange)
+  if (fromAddress === CTF_EXCHANGE_ADDRESS) {
+    // This is a withdrawal
+    const withdrawalId = `${event.chainId}_${event.block.number}_${event.logIndex}`;
+    
+    // Check if the recipient is a known user
+    const user = await context.User.get(toAddress);
+    
+    const withdrawal: Withdrawal_t = {
+      id: withdrawalId,
+      user_id: user ? toAddress : undefined,
+      from: event.params.from,
+      to: event.params.to,
+      amount: amount,
+      blockNumber: BigInt(event.block.number),
+      blockTimestamp: timestamp,
+      transactionHash: event.transaction.hash,
+    };
+    context.Withdrawal.set(withdrawal);
+
+    // Update user stats if user exists
+    if (user) {
+      const updatedUser: User_t = {
+        ...user,
+        totalWithdrawn: user.totalWithdrawn + amount,
+        withdrawalCount: user.withdrawalCount + ONE_BI,
+        updatedAt: timestamp,
+      };
+      context.User.set(updatedUser);
+    }
+
+    // Update GlobalStats
+    const globalStats = await getOrCreateGlobalStats(context, timestamp);
+    updateGlobalStats(
+      context,
+      globalStats,
+      {
+        totalWithdrawals: globalStats.totalWithdrawals + amount,
+        totalWithdrawalCount: globalStats.totalWithdrawalCount + ONE_BI,
+      },
+      timestamp
+    );
+  }
 });
