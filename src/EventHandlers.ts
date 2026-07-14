@@ -1,25 +1,7 @@
 /*
  * Please refer to https://docs.envio.dev for a thorough guide on all Envio indexer features
  */
-import {
-  CTFExchange,
-  CTFExchange_FeeCharged,
-  CTFExchange_NewAdmin,
-  CTFExchange_NewOperator,
-  CTFExchange_NonceUpdated,
-  CTFExchange_OrderCancelled,
-  CTFExchange_OrderFilled,
-  CTFExchange_OrdersMatched,
-  CTFExchange_ProxyFactoryUpdated,
-  CTFExchange_RemovedAdmin,
-  CTFExchange_RemovedOperator,
-  CTFExchange_SafeFactoryUpdated,
-  CTFExchange_TokenRegistered,
-  CTFExchange_TradingPaused,
-  CTFExchange_TradingUnpaused,
-  SafeProxyFactory,
-  SafeProxyFactory_ProxyCreation,
-} from "generated";
+import { indexer, CTFExchange_FeeCharged, CTFExchange_NewAdmin, CTFExchange_NewOperator, CTFExchange_NonceUpdated, CTFExchange_OrderCancelled, CTFExchange_OrderFilled, CTFExchange_OrdersMatched, CTFExchange_ProxyFactoryUpdated, CTFExchange_RemovedAdmin, CTFExchange_RemovedOperator, CTFExchange_SafeFactoryUpdated, CTFExchange_TokenRegistered, CTFExchange_TradingPaused, CTFExchange_TradingUnpaused, SafeProxyFactory_ProxyCreation } from "envio";
 import { User_t, Order_t, Orderbook_t, GlobalStats_t } from "generated/src/db/Entities.gen";
 
 // Constants
@@ -95,7 +77,9 @@ async function getOrderbookId(
 }
 
 // SafeProxyFactory.ProxyCreation - Create User entity
-SafeProxyFactory.ProxyCreation.handler(async ({ event, context }) => {
+indexer.onEvent(
+  { contract: "SafeProxyFactory", event: "ProxyCreation" },
+  async ({ event, context }) => {
   const timestamp = BigInt(event.block.timestamp);
   const proxyAddress = event.params.proxy.toLowerCase();
 
@@ -134,10 +118,13 @@ SafeProxyFactory.ProxyCreation.handler(async ({ event, context }) => {
       timestamp
     );
   }
-});
+}
+);
 
 // CTFExchange.TokenRegistered - Create Orderbook entity
-CTFExchange.TokenRegistered.handler(async ({ event, context }) => {
+indexer.onEvent(
+  { contract: "CTFExchange", event: "TokenRegistered" },
+  async ({ event, context }) => {
   const timestamp = BigInt(event.block.timestamp);
   const conditionId = event.params.conditionId;
 
@@ -177,10 +164,13 @@ CTFExchange.TokenRegistered.handler(async ({ event, context }) => {
       timestamp
     );
   }
-});
+}
+);
 
 // CTFExchange.OrderFilled - Create/Update Order entity
-CTFExchange.OrderFilled.handler(async ({ event, context }) => {
+indexer.onEvent(
+  { contract: "CTFExchange", event: "OrderFilled" },
+  async ({ event, context }) => {
   const timestamp = BigInt(event.block.timestamp);
   const orderHash = event.params.orderHash;
   const makerAddress = event.params.maker.toLowerCase();
@@ -300,10 +290,13 @@ CTFExchange.OrderFilled.handler(async ({ event, context }) => {
     };
     context.Order.set(updatedOrder);
   }
-});
+}
+);
 
 // CTFExchange.OrdersMatched - Create/Update Order entity
-CTFExchange.OrdersMatched.handler(async ({ event, context }) => {
+indexer.onEvent(
+  { contract: "CTFExchange", event: "OrdersMatched" },
+  async ({ event, context }) => {
   const timestamp = BigInt(event.block.timestamp);
   const takerOrderHash = event.params.takerOrderHash;
   const takerOrderMaker = event.params.takerOrderMaker.toLowerCase();
@@ -406,10 +399,13 @@ CTFExchange.OrdersMatched.handler(async ({ event, context }) => {
     };
     context.Order.set(updatedOrder);
   }
-});
+}
+);
 
 // CTFExchange.OrderCancelled - Update Order entity
-CTFExchange.OrderCancelled.handler(async ({ event, context }) => {
+indexer.onEvent(
+  { contract: "CTFExchange", event: "OrderCancelled" },
+  async ({ event, context }) => {
   const timestamp = BigInt(event.block.timestamp);
   const orderHash = event.params.orderHash;
 
@@ -430,10 +426,13 @@ CTFExchange.OrderCancelled.handler(async ({ event, context }) => {
     };
     context.Order.set(updatedOrder);
   }
-});
+}
+);
 
 // CTFExchange.FeeCharged - Update GlobalStats
-CTFExchange.FeeCharged.handler(async ({ event, context }) => {
+indexer.onEvent(
+  { contract: "CTFExchange", event: "FeeCharged" },
+  async ({ event, context }) => {
   const timestamp = BigInt(event.block.timestamp);
 
   // Create event entity
@@ -455,10 +454,13 @@ CTFExchange.FeeCharged.handler(async ({ event, context }) => {
     },
     timestamp
   );
-});
+}
+);
 
 // Other event handlers (keeping original implementation)
-CTFExchange.NewAdmin.handler(async ({ event, context }) => {
+indexer.onEvent(
+  { contract: "CTFExchange", event: "NewAdmin" },
+  async ({ event, context }) => {
   const entity: CTFExchange_NewAdmin = {
     id: `${event.chainId}_${event.block.number}_${event.logIndex}`,
     newAdminAddress: event.params.newAdminAddress,
@@ -466,9 +468,12 @@ CTFExchange.NewAdmin.handler(async ({ event, context }) => {
   };
 
   context.CTFExchange_NewAdmin.set(entity);
-});
+}
+);
 
-CTFExchange.NewOperator.handler(async ({ event, context }) => {
+indexer.onEvent(
+  { contract: "CTFExchange", event: "NewOperator" },
+  async ({ event, context }) => {
   const entity: CTFExchange_NewOperator = {
     id: `${event.chainId}_${event.block.number}_${event.logIndex}`,
     newOperatorAddress: event.params.newOperatorAddress,
@@ -476,9 +481,12 @@ CTFExchange.NewOperator.handler(async ({ event, context }) => {
   };
 
   context.CTFExchange_NewOperator.set(entity);
-});
+}
+);
 
-CTFExchange.NonceUpdated.handler(async ({ event, context }) => {
+indexer.onEvent(
+  { contract: "CTFExchange", event: "NonceUpdated" },
+  async ({ event, context }) => {
   const entity: CTFExchange_NonceUpdated = {
     id: `${event.chainId}_${event.block.number}_${event.logIndex}`,
     user: event.params.user,
@@ -487,9 +495,12 @@ CTFExchange.NonceUpdated.handler(async ({ event, context }) => {
   };
 
   context.CTFExchange_NonceUpdated.set(entity);
-});
+}
+);
 
-CTFExchange.ProxyFactoryUpdated.handler(async ({ event, context }) => {
+indexer.onEvent(
+  { contract: "CTFExchange", event: "ProxyFactoryUpdated" },
+  async ({ event, context }) => {
   const entity: CTFExchange_ProxyFactoryUpdated = {
     id: `${event.chainId}_${event.block.number}_${event.logIndex}`,
     oldProxyFactory: event.params.oldProxyFactory,
@@ -497,9 +508,12 @@ CTFExchange.ProxyFactoryUpdated.handler(async ({ event, context }) => {
   };
 
   context.CTFExchange_ProxyFactoryUpdated.set(entity);
-});
+}
+);
 
-CTFExchange.RemovedAdmin.handler(async ({ event, context }) => {
+indexer.onEvent(
+  { contract: "CTFExchange", event: "RemovedAdmin" },
+  async ({ event, context }) => {
   const entity: CTFExchange_RemovedAdmin = {
     id: `${event.chainId}_${event.block.number}_${event.logIndex}`,
     removedAdmin: event.params.removedAdmin,
@@ -507,9 +521,12 @@ CTFExchange.RemovedAdmin.handler(async ({ event, context }) => {
   };
 
   context.CTFExchange_RemovedAdmin.set(entity);
-});
+}
+);
 
-CTFExchange.RemovedOperator.handler(async ({ event, context }) => {
+indexer.onEvent(
+  { contract: "CTFExchange", event: "RemovedOperator" },
+  async ({ event, context }) => {
   const entity: CTFExchange_RemovedOperator = {
     id: `${event.chainId}_${event.block.number}_${event.logIndex}`,
     removedOperator: event.params.removedOperator,
@@ -517,9 +534,12 @@ CTFExchange.RemovedOperator.handler(async ({ event, context }) => {
   };
 
   context.CTFExchange_RemovedOperator.set(entity);
-});
+}
+);
 
-CTFExchange.SafeFactoryUpdated.handler(async ({ event, context }) => {
+indexer.onEvent(
+  { contract: "CTFExchange", event: "SafeFactoryUpdated" },
+  async ({ event, context }) => {
   const entity: CTFExchange_SafeFactoryUpdated = {
     id: `${event.chainId}_${event.block.number}_${event.logIndex}`,
     oldSafeFactory: event.params.oldSafeFactory,
@@ -527,22 +547,29 @@ CTFExchange.SafeFactoryUpdated.handler(async ({ event, context }) => {
   };
 
   context.CTFExchange_SafeFactoryUpdated.set(entity);
-});
+}
+);
 
-CTFExchange.TradingPaused.handler(async ({ event, context }) => {
+indexer.onEvent(
+  { contract: "CTFExchange", event: "TradingPaused" },
+  async ({ event, context }) => {
   const entity: CTFExchange_TradingPaused = {
     id: `${event.chainId}_${event.block.number}_${event.logIndex}`,
     pauser: event.params.pauser,
   };
 
   context.CTFExchange_TradingPaused.set(entity);
-});
+}
+);
 
-CTFExchange.TradingUnpaused.handler(async ({ event, context }) => {
+indexer.onEvent(
+  { contract: "CTFExchange", event: "TradingUnpaused" },
+  async ({ event, context }) => {
   const entity: CTFExchange_TradingUnpaused = {
     id: `${event.chainId}_${event.block.number}_${event.logIndex}`,
     pauser: event.params.pauser,
   };
 
   context.CTFExchange_TradingUnpaused.set(entity);
-});
+}
+);

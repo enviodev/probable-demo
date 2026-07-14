@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=./node_modules/envio/evm.schema.json
 name: envio-indexer
-networks:
+chains:
 - id: 56
   start_block: 0
   contracts:
@@ -47,5 +47,3 @@ networks:
           - hash
     - event: TradingPaused(address indexed pauser)
     - event: TradingUnpaused(address indexed pauser)
-unordered_multichain_mode: true
-preload_handlers: true

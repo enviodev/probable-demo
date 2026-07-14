@@ -1,8 +1,5 @@
 import assert from "assert";
-import { 
-  TestHelpers,
-  CTFExchange_FeeCharged
-} from "generated";
+import { TestHelpers, CTFExchange_FeeCharged } from "envio";
 const { MockDb, CTFExchange } = TestHelpers;
 
 describe("CTFExchange contract FeeCharged event tests", () => {
