@@ -2,7 +2,7 @@
  * Please refer to https://docs.envio.dev for a thorough guide on all Envio indexer features
  */
 import { indexer, CTFExchange_FeeCharged, CTFExchange_NewAdmin, CTFExchange_NewOperator, CTFExchange_NonceUpdated, CTFExchange_OrderCancelled, CTFExchange_OrderFilled, CTFExchange_OrdersMatched, CTFExchange_ProxyFactoryUpdated, CTFExchange_RemovedAdmin, CTFExchange_RemovedOperator, CTFExchange_SafeFactoryUpdated, CTFExchange_TokenRegistered, CTFExchange_TradingPaused, CTFExchange_TradingUnpaused, SafeProxyFactory_ProxyCreation } from "envio";
-import { User_t, Order_t, Orderbook_t, GlobalStats_t } from "generated/src/db/Entities.gen";
+import type { User as User_t, Order as Order_t, Orderbook as Orderbook_t, GlobalStats as GlobalStats_t } from "envio";
 
 // Constants
 const ZERO_BI = BigInt(0);
